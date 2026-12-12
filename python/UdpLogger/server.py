@@ -173,9 +173,6 @@ def startServerUDP(cfg,moduleName,args,datagramConverter,log,**kwargs):
                                            cfg=cfg,
                                            args=args,
                                            moduleName=moduleName):
-        
-#         readout,status=datagramConverter(data,keys['required'],keys['target'])
-        
             if args.test1:
                 dataRef={}
             if args.verbose:
