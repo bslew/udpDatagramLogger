@@ -154,11 +154,18 @@ def startServerUDP(cfg,moduleName,args,datagramConverter,log,**kwargs):
     
         import mlflow
         mlflow.set_tracking_uri("http://{}:{}".format(mlflow_con['host'],mlflow_con['port']))
-        experiment = storage.ensure_mlflow_experiment(mlflow_con['experiment_name'])
-        if mlflow.active_run() is None:
+        runId = cfg[moduleName].get('mlflow_run_id',None)        
+        if runId is not None:
+            mlflow.start_run(run_id=runId)
+        else:
+            experiment = storage.ensure_mlflow_experiment(mlflow_con['experiment_name'])
             mlflow.start_run(experiment_id=experiment.experiment_id,
                              run_name=mlflow_con['run_name'], tags=mlflow_con['tags'])
-            owns_mlflow_run = True
+            # store current run id in config file for future runs
+            cfg.set(moduleName,'mlflow_run_id',mlflow.active_run().info.run_id)
+            with open(cfg['CONFIG_FILE'], 'w') as configfile:
+                cfg.write(configfile)
+        owns_mlflow_run = True
 
     UDPgenerator=UDPserver
     if cfg.has_option(moduleName,'averaging_interval'):
